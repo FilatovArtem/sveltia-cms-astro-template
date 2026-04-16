@@ -1,0 +1,53 @@
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# environment variables
+.env
+.env.production
+.env.local
+.env.*.local
+
+# macOS-specific files
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# build output
+dist/
+.astro/
+
+# generated types
+.astro/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Decap CMS
+.netlify/
+
+# misc
+*.pem
+.cache/
+.temp/
+docs/CLAUDE.md
+
+# vercel
+.vercel
+
+# temp files
+*.tmp
+*.bak
+*.backup
+

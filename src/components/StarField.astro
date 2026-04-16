@@ -1,0 +1,162 @@
+---
+---
+
+<canvas id="starfield-canvas" class="fixed inset-0 -z-10"></canvas>
+
+<script>
+  class StarField {
+    private canvas: HTMLCanvasElement;
+    private ctx: CanvasRenderingContext2D;
+    private stars: Array<{
+      x: number;
+      y: number;
+      z: number;
+      size: number;
+      opacity: number;
+      twinkleSpeed: number;
+      twinklePhase: number;
+      currentOpacity: number;
+    }>;
+    private mouseX: number;
+    private mouseY: number;
+    private centerX: number;
+    private centerY: number;
+    private animationId: number | null;
+
+    constructor(canvasId: string) {
+      const canvas = document.getElementById(canvasId) as HTMLCanvasElement;
+      if (!canvas) throw new Error(`Canvas with id "${canvasId}" not found`);
+
+      this.canvas = canvas;
+      const ctx = this.canvas.getContext('2d');
+      if (!ctx) throw new Error('Could not get 2D context');
+      this.ctx = ctx;
+
+      this.stars = [];
+      this.mouseX = 0;
+      this.mouseY = 0;
+      this.centerX = 0;
+      this.centerY = 0;
+      this.animationId = null;
+
+      this.init();
+    }
+
+    private init(): void {
+      this.resize();
+      this.createStars();
+      this.setupEventListeners();
+      this.animate();
+    }
+
+    private resize(): void {
+      this.canvas.width = window.innerWidth;
+      this.canvas.height = window.innerHeight;
+      this.centerX = this.canvas.width * 0.5;
+      this.centerY = this.canvas.height * 0.5;
+    }
+
+    private createStars(): void {
+      const numberOfStars = 2000;
+      const layers = 4;
+      const starsPerLayer = Math.floor(numberOfStars / layers);
+
+      this.stars = [];
+
+      for (let layer = 0; layer < layers; layer++) {
+        const depth = (layer + 1) / layers;
+
+        for (let i = 0; i < starsPerLayer; i++) {
+          this.stars.push({
+            x: Math.random() * this.canvas.width,
+            y: Math.random() * this.canvas.height,
+            z: depth,
+            size: Math.random() * 1.5 + 0.3,
+            opacity: Math.random() * 0.4 + 0.3,
+            twinkleSpeed: Math.random() * 0.015 + 0.005,
+            twinklePhase: Math.random() * Math.PI * 2,
+            currentOpacity: 0,
+          });
+        }
+      }
+    }
+
+    private setupEventListeners(): void {
+      let resizeTimeout: number | undefined;
+
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = window.setTimeout(() => {
+          this.resize();
+          this.createStars();
+        }, 250);
+      });
+
+      window.addEventListener('mousemove', (e: MouseEvent) => {
+        this.mouseX = (e.clientX - this.centerX) / this.centerX;
+        this.mouseY = (e.clientY - this.centerY) / this.centerY;
+      });
+    }
+
+    private update(): void {
+      for (const star of this.stars) {
+        star.twinklePhase += star.twinkleSpeed;
+        star.currentOpacity = star.opacity * (0.5 + 0.5 * Math.sin(star.twinklePhase));
+      }
+    }
+
+    private draw(): void {
+      this.ctx.fillStyle = '#0a0a0f';
+      this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+      for (const star of this.stars) {
+        const parallaxStrength = 20;
+        const parallaxX = this.mouseX * parallaxStrength * (1 - star.z);
+        const parallaxY = this.mouseY * parallaxStrength * (1 - star.z);
+
+        const x = star.x + parallaxX;
+        const y = star.y + parallaxY;
+
+        if (x < -10 || x > this.canvas.width + 10 || y < -10 || y > this.canvas.height + 10) {
+          continue;
+        }
+
+        const finalSize = star.size * (0.3 + star.z * 0.7);
+
+        this.ctx.beginPath();
+        this.ctx.arc(x, y, finalSize, 0, Math.PI * 2);
+        this.ctx.fillStyle = `rgba(255, 255, 255, ${star.currentOpacity})`;
+        this.ctx.fill();
+
+        if (star.z > 0.8 && star.currentOpacity > 0.7) {
+          this.ctx.shadowBlur = 4 * star.z;
+          this.ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+          this.ctx.fill();
+          this.ctx.shadowBlur = 0;
+        }
+      }
+    }
+
+    private animate = (): void => {
+      this.update();
+      this.draw();
+      this.animationId = requestAnimationFrame(this.animate);
+    }
+
+    public destroy(): void {
+      if (this.animationId !== null) {
+        cancelAnimationFrame(this.animationId);
+      }
+    }
+  }
+
+  let starfield: StarField | null = null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    starfield = new StarField('starfield-canvas');
+  });
+
+  document.addEventListener('astro:before-swap', () => {
+    starfield?.destroy();
+  });
+</script>

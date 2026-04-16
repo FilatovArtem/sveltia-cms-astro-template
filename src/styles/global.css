@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply text-text-primary antialiased;
+    background: transparent;
+  }
+}
+
+@layer utilities {
+  .star-wars-crawl {
+    perspective: 500px;
+    transform-style: preserve-3d;
+  }
+
+  .crawl-text {
+    transform: rotateX(20deg) translateZ(-50px) translateY(0);
+    animation: crawl 5s ease-out forwards;
+  }
+
+  @keyframes crawl {
+    0% {
+      transform: rotateX(20deg) translateZ(-50px) translateY(80vh);
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      transform: rotateX(20deg) translateZ(-50px) translateY(0);
+      opacity: 1;
+    }
+  }
+}

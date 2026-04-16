@@ -1,0 +1,10 @@
+{
+  "title": "Experience",
+  "subtitle": "Worked with:",
+  "items": [
+    { "name": "Artist One", "type": "Artist" },
+    { "name": "Studio Name", "type": "Studio" },
+    { "name": "Production House", "type": "Studio" },
+    { "name": "Record Label", "type": "Label" }
+  ]
+}

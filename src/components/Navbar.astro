@@ -1,0 +1,27 @@
+---
+const links = [
+  { href: '#about', label: 'About' },
+  { href: '#portfolio', label: 'Portfolio' },
+  { href: '#ads', label: 'Ads' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#contacts', label: 'Contact' },
+];
+---
+
+<nav class="fixed top-0 left-0 right-0 z-50 bg-dark/80 backdrop-blur-md border-b border-accent-gold/10">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+    <a href="#hero" class="text-accent-gold font-bold text-lg shrink-0">
+      Second Director
+    </a>
+    <div class="flex gap-6 overflow-x-auto ml-6">
+      {links.map(link => (
+        <a
+          href={link.href}
+          class="text-text-secondary hover:text-accent-gold transition-colors whitespace-nowrap text-sm"
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</nav>

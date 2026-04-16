@@ -1,0 +1,194 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import heroData from '../data/hero.json';
+import aboutData from '../data/about.json';
+import experienceData from '../data/experience.json';
+import contactsData from '../data/contacts.json';
+
+const allClips = await getCollection('clips');
+const publishedClips = allClips
+  .filter(clip => clip.data.published !== false)
+  .sort((a, b) => (a.data.order || 0) - (b.data.order || 0));
+
+const allAds = await getCollection('ads');
+const publishedAds = allAds
+  .filter(ad => ad.data.published !== false)
+  .sort((a, b) => (a.data.order || 0) - (b.data.order || 0));
+
+function parseHeroText(text: string) {
+  const lines = text.split('\n').filter(line => line.trim());
+  const title = lines[0]?.replace(/^#\s*/, '') || '';
+  const subtitle = lines[1]?.replace(/^##\s*/, '') || '';
+  const content = lines.slice(2).join('\n').replace(/^[\s\n]+/, '');
+  return { title, subtitle, content };
+}
+
+const hero = parseHeroText(heroData.text);
+---
+
+<Layout title="Assistant Director Portfolio">
+  <main class="min-h-screen">
+    <section id="hero" class="hero min-h-screen flex items-center justify-center star-wars-crawl overflow-hidden relative">
+      <div class="crawl-text text-center px-4">
+        <h1 class="text-6xl md:text-8xl font-bold text-accent-gold mb-8">
+          {hero.title}
+        </h1>
+        <p class="text-2xl md:text-4xl mb-6">
+          {hero.subtitle}
+        </p>
+        <div class="text-lg md:text-xl text-text-secondary max-w-2xl mx-auto whitespace-pre-line">
+          {hero.content}
+        </div>
+      </div>
+
+      <div class="absolute inset-0 bg-gradient-to-b from-transparent via-dark/50 to-dark pointer-events-none"></div>
+    </section>
+
+    <section id="about" class="py-20 px-4 relative scroll-mt-16">
+      <div class="absolute inset-0 bg-black/30 backdrop-blur-sm"></div>
+      <div class="max-w-6xl mx-auto relative z-10">
+        <h2 class="text-4xl font-bold text-accent-gold mb-8">{aboutData.title}</h2>
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div class="aspect-square bg-text-secondary/20 rounded-lg flex items-center justify-center backdrop-blur-md overflow-hidden">
+            {aboutData.photo ? (
+              <img src={aboutData.photo} alt={hero.title} class="w-full h-full object-cover" />
+            ) : (
+              <span class="text-text-secondary">Photo</span>
+            )}
+          </div>
+          <div>
+            <p class="text-lg leading-relaxed mb-4">
+              {aboutData.intro}
+            </p>
+            <div class="text-lg leading-relaxed text-text-secondary prose prose-invert" set:html={aboutData.description.replace(/\n/g, '<br />')} />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="portfolio" class="py-20 px-4 relative bg-black/40 backdrop-blur-sm scroll-mt-16">
+      <div class="max-w-6xl mx-auto">
+        <h2 class="text-4xl font-bold text-accent-gold mb-12 text-center">Portfolio</h2>
+        {publishedClips.length > 0 ? (
+          <div class="grid md:grid-cols-3 gap-8">
+            {publishedClips.map((clip) => (
+              <div class="group cursor-pointer">
+                <div class="aspect-video bg-text-secondary/20 rounded-lg mb-4 flex items-center justify-center overflow-hidden transition-transform group-hover:scale-105">
+                  {clip.data.thumbnail ? (
+                    clip.data.videoUrl ? (
+                      <a href={clip.data.videoUrl} target="_blank" rel="noopener noreferrer" class="w-full h-full">
+                        <img src={clip.data.thumbnail} alt={clip.data.title} class="w-full h-full object-cover" />
+                      </a>
+                    ) : (
+                      <img src={clip.data.thumbnail} alt={clip.data.title} class="w-full h-full object-cover" />
+                    )
+                  ) : (
+                    <span class="text-text-secondary">Preview</span>
+                  )}
+                </div>
+                <h3 class="text-xl font-semibold mb-1">{clip.data.title}</h3>
+                <p class="text-text-secondary">{clip.data.artist} • {clip.data.year}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div class="text-center text-text-secondary">
+            <p>No clips added yet. Add them via the admin panel.</p>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <section id="ads" class="py-20 px-4 relative bg-black/40 backdrop-blur-sm scroll-mt-16">
+      <div class="max-w-6xl mx-auto">
+        <h2 class="text-4xl font-bold text-accent-gold mb-12 text-center">Ads</h2>
+        {publishedAds.length > 0 ? (
+          <div class="grid md:grid-cols-3 gap-8">
+            {publishedAds.map((ad) => (
+              <div class="group cursor-pointer">
+                <div class="aspect-video bg-text-secondary/20 rounded-lg mb-4 flex items-center justify-center overflow-hidden transition-transform group-hover:scale-105">
+                  {ad.data.thumbnail ? (
+                    ad.data.videoUrl ? (
+                      <a href={ad.data.videoUrl} target="_blank" rel="noopener noreferrer" class="w-full h-full">
+                        <img src={ad.data.thumbnail} alt={ad.data.title} class="w-full h-full object-cover" />
+                      </a>
+                    ) : (
+                      <img src={ad.data.thumbnail} alt={ad.data.title} class="w-full h-full object-cover" />
+                    )
+                  ) : (
+                    <span class="text-text-secondary">Preview</span>
+                  )}
+                </div>
+                <h3 class="text-xl font-semibold mb-1">{ad.data.title}</h3>
+                <p class="text-text-secondary">{ad.data.artist} • {ad.data.year}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div class="text-center text-text-secondary">
+            <p>No ads added yet. Add them via the admin panel.</p>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <section id="experience" class="py-20 px-4 relative scroll-mt-16">
+      <div class="absolute inset-0 bg-black/30 backdrop-blur-sm"></div>
+      <div class="max-w-6xl mx-auto relative z-10">
+        <h2 class="text-4xl font-bold text-accent-gold mb-12 text-center">{experienceData.title}</h2>
+        <div class="text-center">
+          <p class="text-xl mb-6">{experienceData.subtitle}</p>
+          <ul class="space-y-3 text-lg text-text-secondary">
+            {experienceData.items.map((item) => (
+              <li>• {item.name}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacts" class="py-20 px-4 relative bg-black/40 backdrop-blur-sm scroll-mt-16">
+      <div class="max-w-6xl mx-auto text-center">
+        <h2 class="text-4xl font-bold text-accent-gold mb-12">{contactsData.title}</h2>
+        <div class="flex flex-wrap justify-center gap-6">
+          {contactsData.email && (
+            <a href={`mailto:${contactsData.email}`} class="px-6 py-3 bg-accent-gold/10 hover:bg-accent-gold/20 rounded-lg transition-colors">
+              Email
+            </a>
+          )}
+          {contactsData.telegram && (
+            <a href={contactsData.telegram} target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-accent-gold/10 hover:bg-accent-gold/20 rounded-lg transition-colors">
+              Telegram
+            </a>
+          )}
+          {contactsData.instagram && (
+            <a href={contactsData.instagram} target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-accent-gold/10 hover:bg-accent-gold/20 rounded-lg transition-colors">
+              Instagram
+            </a>
+          )}
+          {contactsData.vk && (
+            <a href={contactsData.vk} target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-accent-gold/10 hover:bg-accent-gold/20 rounded-lg transition-colors">
+              VK
+            </a>
+          )}
+          {contactsData.whatsapp && (
+            <a href={contactsData.whatsapp} target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-accent-gold/10 hover:bg-accent-gold/20 rounded-lg transition-colors">
+              WhatsApp
+            </a>
+          )}
+          {contactsData.max && (
+            <a href={contactsData.max} target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-accent-gold/10 hover:bg-accent-gold/20 rounded-lg transition-colors">
+              Max
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <footer class="py-8 text-center text-text-secondary relative">
+      <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+      <p class="relative z-10">© 2026 {hero.title}. All rights reserved.</p>
+    </footer>
+  </main>
+</Layout>
